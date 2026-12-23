@@ -4,24 +4,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08785c">
 <title>Наш Себеж</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f4;color:#20352e}
-header{background:#08785c;color:white;padding:22px;border-radius:0 0 24px 24px}
-h1{margin:0;font-size:28px}
+body{margin:0;background:#f1f5f3;color:#20352e;font-family:Arial,sans-serif}
+header{background:#08785c;color:white;padding:24px;border-radius:0 0 24px 24px}
+h1{margin:0}
 main{max-width:700px;margin:auto;padding:16px 16px 100px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile,.card{background:white;border:0;border-radius:18px;padding:20px;box-shadow:0 3px 12px #0000000a}
-.tile{font-size:16px;text-align:left;color:#20352e;cursor:pointer}
-.emoji{display:block;font-size:30px;margin-bottom:12px}
-.card{margin-top:15px;line-height:1.6}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px 2px;border-top:1px solid #ddd}
-nav button{background:none;border:0;color:#08785c;font-size:11px;cursor:pointer}
-nav span{display:block;font-size:23px;margin-bottom:5px}
-.action{background:#08785c;color:white;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:14px}
+.tile{background:white;text-align:left;min-height:100px;font-size:18px}
+.tile span{display:block;font-size:30px;margin-bottom:12px}
+.card{background:white;padding:18px;border-radius:18px;margin:12px 0;overflow-wrap:anywhere}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ccc;border-radius:10px;margin:7px 0;background:white}
+.action{background:#08785c;color:white;width:100%;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:white;border-top:1px solid #ddd}
+nav button{flex:1;background:white;color:#08785c;padding:12px 2px;font-size:12px}
+nav span{display:block;font-size:24px}
 small{color:#65776e}
+.price{font-size:22px;font-weight:bold;color:#08785c}
+#status{white-space:pre-wrap;color:#08785c}
 </style>
 </head>
 <body>
@@ -29,49 +33,187 @@ small{color:#65776e}
 <h1>🌿 Наш Себеж</h1>
 <p>Твой город. Твои люди.</p>
 </header>
-<main id="content"></main>
+<main id="app"></main>
 <nav>
 <button onclick="home()"><span>🏠</span>Главная</button>
-<button onclick="page('Объявления')"><span>🛍️</span>Объявления</button>
-<button onclick="page('Создать')"><span>➕</span>Создать</button>
-<button onclick="page('Сообщения')"><span>💬</span>Сообщения</button>
-<button onclick="page('Профиль')"><span>👤</span>Профиль</button>
+<button onclick="ads()"><span>🛍️</span>Объявления</button>
+<button onclick="createAd()"><span>➕</span>Создать</button>
+<button onclick="soon('Сообщения')"><span>💬</span>Сообщения</button>
+<button onclick="profile()"><span>👤</span>Профиль</button>
 </nav>
 <script>
-const content=document.getElementById('content');
+const db = supabase.createClient(
+'https://hdoagaabhrbkqzrtproh.supabase.co',
+'sb_publishable_5dsVSqq-2e6Rl6dJ3e5jUA_rTPZlH4o'
+);
+const app = document.getElementById('app');
+const categories = ['Продам','Куплю','Работа','Услуги','Потеряшки','Другое'];
+const el = id => document.getElementById(id);
+function status(message){
+el('status').textContent=message;
+}
 function home(){
-content.innerHTML=`
+app.innerHTML=`
 <h2>Добро пожаловать!</h2>
 <p>Себеж и Себежский район</p>
 <div class="grid">
-<button class="tile" onclick="page('Новости')"><span class="emoji">📰</span>Новости</button>
-<button class="tile" onclick="page('Объявления')"><span class="emoji">🛍️</span>Объявления</button>
-<button class="tile" onclick="page('Общение')"><span class="emoji">💬</span>Общение</button>
-<button class="tile" onclick="page('Работа')"><span class="emoji">💼</span>Работа</button>
-<button class="tile" onclick="page('Услуги')"><span class="emoji">🛠️</span>Услуги</button>
-<button class="tile" onclick="page('Афиша')"><span class="emoji">📅</span>Афиша</button>
-<button class="tile" onclick="page('Потеряшки')"><span class="emoji">🐾</span>Потеряшки</button>
-<button class="tile" onclick="page('Профиль')"><span class="emoji">👤</span>Мой профиль</button>
-</div>
-<div class="card">
-<small>НАШ ГОРОД</small>
-<h3>Добро пожаловать в «Наш Себеж»!</h3>
-<p>Городская площадка для общения, новостей и объявлений жителей.</p>
-<small>Тестовая версия приложения 0.1</small>
+<button class="tile" onclick="soon('Новости')"><span>📰</span>Новости</button>
+<button class="tile" onclick="ads()"><span>🛍️</span>Объявления</button>
+<button class="tile" onclick="soon('Общение')"><span>💬</span>Общение</button>
+<button class="tile" onclick="ads('Работа')"><span>💼</span>Работа</button>
+<button class="tile" onclick="ads('Услуги')"><span>🛠️</span>Услуги</button>
+<button class="tile" onclick="soon('Афиша')"><span>📅</span>Афиша</button>
+<button class="tile" onclick="ads('Потеряшки')"><span>🐾</span>Потеряшки</button>
+<button class="tile" onclick="profile()"><span>👤</span>Мой профиль</button>
 </div>`;
 }
-function page(name){
-content.replaceChildren();
-const title=document.createElement('h2');
-title.textContent=name;
+function soon(name){
+app.innerHTML='<div class="card"><h2 id="section"></h2><p>Раздел в разработке.</p></div>';
+el('section').textContent=name;
+}
+async function profile(){
+const {data}=await db.auth.getSession();
+if(data.session){
+app.innerHTML='<h2>Мой профиль</h2><div class="card"><p id="email"></p><button class="action" onclick="logout()">Выйти</button></div>';
+el('email').textContent=data.session.user.email;
+return;
+}
+app.innerHTML=`
+<h2>Вход и регистрация</h2>
+<div class="card">
+<p>Тестовая версия. Не используйте реальные персональные данные.</p>
+<input id="mail" type="email" placeholder="Электронная почта">
+<input id="pass" type="password" placeholder="Пароль (от 8 символов)">
+<button class="action" onclick="login()">Войти</button>
+<button class="action" onclick="register()">Зарегистрироваться</button>
+<p id="status"></p>
+</div>`;
+}
+async function register(){
+const email=el('mail').value.trim();
+const password=el('pass').value;
+if(!email||password.length<8){
+return status('Введите почту и пароль от 8 символов.');
+}
+const {data,error}=await db.auth.signUp({
+email,password,
+options:{emailRedirectTo:location.origin+location.pathname}
+});
+if(error)return status(error.message);
+if(data.session)return profile();
+status('Проверьте почту для подтверждения регистрации.');
+}
+async function login(){
+const {error}=await db.auth.signInWithPassword({
+email:el('mail').value.trim(),
+password:el('pass').value
+});
+if(error)return status(error.message);
+profile();
+}
+async function logout(){
+const {error}=await db.auth.signOut();
+if(error)return alert(error.message);
+home();
+}
+async function ads(category=''){
+app.innerHTML=`
+<h2>Объявления</h2>
+<select id="filter" onchange="ads(this.value)">
+<option value="">Все категории</option>
+${categories.map(c=>'<option>'+c+'</option>').join('')}
+</select>
+<button class="action" onclick="createAd()">+ Подать объявление</button>
+<p id="status">Загрузка...</p>
+<div id="items"></div>`;
+el('filter').value=category;
+let query=db.from('ads').select('id,user_id,title,description,category,price,location,created_at').order('created_at',{ascending:false}).limit(100);
+if(category)query=query.eq('category',category);
+const {data,error}=await query;
+if(!el('items'))return;
+if(error)return status(error.message);
+const session=await db.auth.getSession();
+if(!el('items'))return;
+const uid=session.data.session?.user.id;
+status(data.length?'':'Пока нет объявлений');
+for(const ad of data){
 const card=document.createElement('div');
 card.className='card';
-card.textContent='Раздел находится в разработке. Скоро здесь появятся новые возможности.';
-const back=document.createElement('button');
-back.className='action';
-back.textContent='На главную';
-back.onclick=home;
-content.append(title,card,document.createElement('br'),back);
+const fields=[
+['small',ad.category],
+['h3',ad.title],
+['p',ad.price===null?'Цена не указана':ad.price+' ₽'],
+['p',ad.description],
+['small','📍 '+ad.location]
+];
+for(const [tag,value] of fields){
+const node=document.createElement(tag);
+node.textContent=value;
+card.appendChild(node);
+}
+if(ad.user_id===uid){
+const button=document.createElement('button');
+button.textContent='Удалить';
+button.onclick=()=>deleteAd(ad.id);
+card.appendChild(document.createElement('hr'));
+card.appendChild(button);
+}
+el('items').appendChild(card);
+}
+}
+async function createAd(){
+const {data}=await db.auth.getSession();
+if(!data.session){
+await profile();
+return status('Войдите, чтобы подать объявление.');
+}
+app.innerHTML=`
+<h2>Новое объявление</h2>
+<div class="card">
+<input id="title" maxlength="120" placeholder="Название">
+<select id="category">
+${categories.map(c=>'<option>'+c+'</option>').join('')}
+</select>
+<textarea id="description" maxlength="5000" rows="5" placeholder="Описание"></textarea>
+<input id="price" type="number" min="0" placeholder="Цена в рублях">
+<input id="location" value="Себеж" placeholder="Населённый пункт">
+<button id="publish" class="action" onclick="publishAd()">Опубликовать</button>
+<p id="status"></p>
+</div>`;
+}
+async function publishAd(){
+const title=el('title').value.trim();
+const description=el('description').value.trim();
+const location=el('location').value.trim();
+const price=el('price').value;
+if(!title||!description||!location){
+return status('Заполните все обязательные поля.');
+}
+if(price!==''&&(!Number.isFinite(Number(price))||Number(price)<0)){
+return status('Укажите корректную цену.');
+}
+el('publish').disabled=true;
+const {data}=await db.auth.getSession();
+if(!data.session){
+return profile();
+}
+const {error}=await db.from('ads').insert({
+user_id:data.session.user.id,
+title,description,location,
+category:el('category').value,
+price:price===''?null:Number(price)
+});
+if(error){
+el('publish').disabled=false;
+return status(error.message);
+}
+ads();
+}
+async function deleteAd(id){
+if(!confirm('Удалить объявление?'))return;
+const {error}=await db.from('ads').delete().eq('id',id);
+if(error)return alert(error.message);
+ads();
 }
 home();
 </script>
