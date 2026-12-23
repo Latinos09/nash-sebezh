@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08785c">
+<title>Наш Себеж</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f4;color:#20352e}
+header{background:#08785c;color:white;padding:22px;border-radius:0 0 24px 24px}
+h1{margin:0;font-size:28px}
+main{max-width:700px;margin:auto;padding:16px 16px 100px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile,.card{background:white;border:0;border-radius:18px;padding:20px;box-shadow:0 3px 12px #0000000a}
+.tile{font-size:16px;text-align:left;color:#20352e;cursor:pointer}
+.emoji{display:block;font-size:30px;margin-bottom:12px}
+.card{margin-top:15px;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px 2px;border-top:1px solid #ddd}
+nav button{background:none;border:0;color:#08785c;font-size:11px;cursor:pointer}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+.action{background:#08785c;color:white;border:0;border-radius:12px;padding:14px;width:100%;font-size:16px}
+small{color:#65776e}
+</style>
+</head>
+<body>
+<header>
+<h1>🌿 Наш Себеж</h1>
+<p>Твой город. Твои люди.</p>
+</header>
+<main id="content"></main>
+<nav>
+<button onclick="home()"><span>🏠</span>Главная</button>
+<button onclick="page('Объявления')"><span>🛍️</span>Объявления</button>
+<button onclick="page('Создать')"><span>➕</span>Создать</button>
+<button onclick="page('Сообщения')"><span>💬</span>Сообщения</button>
+<button onclick="page('Профиль')"><span>👤</span>Профиль</button>
+</nav>
+<script>
+const content=document.getElementById('content');
+function home(){
+content.innerHTML=`
+<h2>Добро пожаловать!</h2>
+<p>Себеж и Себежский район</p>
+<div class="grid">
+<button class="tile" onclick="page('Новости')"><span class="emoji">📰</span>Новости</button>
+<button class="tile" onclick="page('Объявления')"><span class="emoji">🛍️</span>Объявления</button>
+<button class="tile" onclick="page('Общение')"><span class="emoji">💬</span>Общение</button>
+<button class="tile" onclick="page('Работа')"><span class="emoji">💼</span>Работа</button>
+<button class="tile" onclick="page('Услуги')"><span class="emoji">🛠️</span>Услуги</button>
+<button class="tile" onclick="page('Афиша')"><span class="emoji">📅</span>Афиша</button>
+<button class="tile" onclick="page('Потеряшки')"><span class="emoji">🐾</span>Потеряшки</button>
+<button class="tile" onclick="page('Профиль')"><span class="emoji">👤</span>Мой профиль</button>
+</div>
+<div class="card">
+<small>НАШ ГОРОД</small>
+<h3>Добро пожаловать в «Наш Себеж»!</h3>
+<p>Городская площадка для общения, новостей и объявлений жителей.</p>
+<small>Тестовая версия приложения 0.1</small>
+</div>`;
+}
+function page(name){
+content.replaceChildren();
+const title=document.createElement('h2');
+title.textContent=name;
+const card=document.createElement('div');
+card.className='card';
+card.textContent='Раздел находится в разработке. Скоро здесь появятся новые возможности.';
+const back=document.createElement('button');
+back.className='action';
+back.textContent='На главную';
+back.onclick=home;
+content.append(title,card,document.createElement('br'),back);
+}
+home();
+</script>
+</body>
+</html>
